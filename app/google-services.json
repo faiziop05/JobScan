@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "485865158180",
+    "project_id": "logbook-jobtracker",
+    "storage_bucket": "logbook-jobtracker.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:485865158180:android:c894d7a7b6e86859c9cab1",
+        "android_client_info": {
+          "package_name": "com.example.logbook_jobtracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "485865158180-gpecugdbfth86g36pceauksvno4o3bnq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXcw3kXp17xXyjAtmYAM4dG6lpNd7KAfA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "485865158180-gpecugdbfth86g36pceauksvno4o3bnq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
