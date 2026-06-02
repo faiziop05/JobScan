@@ -16,18 +16,26 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.NavController
 import com.example.logbook_jobtracker.components.CustomText
 import com.example.logbook_jobtracker.data.NavigationItem
-import com.example.logbook_jobtracker.sealedclasses.Screen
+import androidx.compose.material.icons.filled.Settings
+import com.example.logbook_jobtracker.navigation.Home
+import com.example.logbook_jobtracker.navigation.NewJob
+import com.example.logbook_jobtracker.navigation.Settings
 
 var navigationItensList=listOf(
     NavigationItem(
         title = "Home",
         icon = Icons.Default.Home,
-        route = Screen.Home.route
+        route = Home
     ),
     NavigationItem(
         title = "New Job",
         icon = Icons.Default.Add,
-        route = Screen.NewJob.route
+        route = NewJob()
+    ),
+    NavigationItem(
+        title = "Settings",
+        icon = Icons.Default.Settings,
+        route = Settings
     )
 )
 @Composable
@@ -39,7 +47,13 @@ fun BottomTabBar(navController: NavController){
             NavigationBarItem(
                 selected = selectedDestination == index,
                 onClick = {
-                    navController.navigate(route = destination.route)
+                    navController.navigate(route = destination.route) {
+                        popUpTo(navController.graph.startDestinationId) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
                     selectedDestination = index
                 },
                 icon = {

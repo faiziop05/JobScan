@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -40,7 +41,7 @@ import com.example.logbook_jobtracker.components.CustomText
 import com.example.logbook_jobtracker.components.CustomTextInput
 import com.example.logbook_jobtracker.components.fontSizes
 import com.example.logbook_jobtracker.components.fontWeights
-import com.example.logbook_jobtracker.navigation.navRoutes
+import com.example.logbook_jobtracker.navigation.Signup
 import com.example.logbook_jobtracker.sealedclasses.UiState
 import com.example.logbook_jobtracker.utils.UserPreferences
 import com.example.logbook_jobtracker.viewModel.LoginViewModel
@@ -52,11 +53,12 @@ import com.google.android.gms.common.api.ApiException
 @Composable
 fun Login(viewModel: LoginViewModel, navController: NavController) {
     val context = LocalContext.current
+    val webClientId = stringResource(R.string.web_client_id)
     rememberCoroutineScope()
     val userPreference = remember { UserPreferences(context) }
-    val googleSignInClient = remember {
+    val googleSignInClient = remember(webClientId) {
         val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(R.string.web_client_id.toString())
+            .requestIdToken(webClientId)
             .requestEmail()
             .build()
 
@@ -74,9 +76,12 @@ fun Login(viewModel: LoginViewModel, navController: NavController) {
             account.idToken?.let {
                 viewModel.signInWithGoogle(it)
             }
+        } catch (e: ApiException) {
+            Log.e("LoginScreen", "Google Sign-in Error: Code ${e.statusCode}, Message: ${e.message}")
+            viewModel.setGoogleError("Google Error: ${e.statusCode} (check SHA-1/Client ID)")
         } catch (e: Exception) {
-            // optional: send error to VM
             Log.e("LoginScreen", "Other error: ${e.message}", e)
+            viewModel.setGoogleError("Unexpected error: ${e.message}")
         }
     }
 
@@ -93,6 +98,9 @@ fun Login(viewModel: LoginViewModel, navController: NavController) {
     LaunchedEffect(success) {
         if (success != null) {
             userPreference.saveLoginStatus(true)
+            navController.navigate(com.example.logbook_jobtracker.navigation.Home) {
+                popUpTo(0) { inclusive = true }
+            }
         }
     }
 
@@ -192,7 +200,7 @@ fun Login(viewModel: LoginViewModel, navController: NavController) {
             Spacer(modifier = Modifier.height(26.dp))
             TextButton(
                 onClick = {
-                    navController.navigate(navRoutes.SIGNUP)
+                    navController.navigate(Signup)
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {

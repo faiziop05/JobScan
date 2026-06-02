@@ -33,6 +33,10 @@ class LoginViewModel : ViewModel() {
         password = value
     }
 
+    fun setGoogleError(message: String) {
+        signInWithGoogleState = UiState.Error(message)
+    }
+
     fun toggleShowPassword() {
         showPassword = !showPassword
     }
@@ -56,20 +60,23 @@ class LoginViewModel : ViewModel() {
         if (isValidated()) {
             signInWithEmailState = UiState.Loading
             val auth = FirebaseAuth.getInstance()
+            Log.d("LoginViewModel", "Attempting login for: $email")
             auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener { result ->
                     val user = result.user
+                    Log.d("LoginViewModel", "Login successful: ${user?.email}")
                     signInWithEmailState = if (user != null) {
                         UiState.Success(user)
                     } else {
                         UiState.Error("User is null")
                     }
                 }.addOnFailureListener { failure ->
+                    Log.e("LoginViewModel", "Login failed: ${failure.message}")
                     signInWithEmailState = UiState.Error(failure.message ?: "Login Failed")
                 }
 
         } else {
-            signInWithEmailState = signInWithEmailState
+            // Keep existing error state from validation
         }
     }
 

@@ -27,5 +27,9 @@ data class Job(
 
     @get:PropertyName("createdAt")
     @set:PropertyName("createdAt")
-    var createdAt: Long = 0L
+    var createdAt: Long = 0L,
+
+    @get:PropertyName("id")
+    @set:PropertyName("id")
+    var id: String=""
 )

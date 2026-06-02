@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -40,7 +41,8 @@ import com.example.logbook_jobtracker.components.CustomText
 import com.example.logbook_jobtracker.components.CustomTextInput
 import com.example.logbook_jobtracker.components.fontSizes
 import com.example.logbook_jobtracker.components.fontWeights
-import com.example.logbook_jobtracker.navigation.navRoutes
+import com.example.logbook_jobtracker.navigation.Home
+import com.example.logbook_jobtracker.navigation.Login
 import com.example.logbook_jobtracker.sealedclasses.UiState
 import com.example.logbook_jobtracker.viewModel.SignUpViewModel
 import com.google.android.gms.auth.api.signin.GoogleSignIn
@@ -54,10 +56,11 @@ fun Signup(
     navController: NavController
 ) {
     val context = LocalContext.current
+    val webClientId = stringResource(R.string.web_client_id)
 
-    val googleSignInClient = remember {
+    val googleSignInClient = remember(webClientId) {
         val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(R.string.web_client_id.toString())
+            .requestIdToken(webClientId)
             .requestEmail()
             .build()
 
@@ -92,8 +95,10 @@ fun Signup(
             ?: (googleState as? UiState.Success)?.data?.email
     LaunchedEffect(successEmail) {
         if (successEmail != null) {
-            navController.navigate(navRoutes.HOME) {
-                popUpTo(navRoutes.LOGIN) { inclusive = true }
+            val userPreference = com.example.logbook_jobtracker.utils.UserPreferences(context)
+            userPreference.saveLoginStatus(true)
+            navController.navigate(route = Home) {
+                popUpTo(0) { inclusive = true }
             }
         }
     }

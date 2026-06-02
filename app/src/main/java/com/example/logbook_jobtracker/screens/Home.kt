@@ -4,10 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +28,7 @@ import com.example.logbook_jobtracker.components.CustomText
 import com.example.logbook_jobtracker.components.CustomTextInput
 import com.example.logbook_jobtracker.components.HomeFiltersList
 import com.example.logbook_jobtracker.components.JobCard
+import com.example.logbook_jobtracker.navigation.NewJob
 import com.example.logbook_jobtracker.sealedclasses.UiState
 import com.example.logbook_jobtracker.viewModel.HomeViewModel
 
@@ -42,8 +47,7 @@ fun Home(viewModel: HomeViewModel, navController: NavController) {
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight()
+            .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .background(Color.White)
             .padding(16.dp)
@@ -71,12 +75,13 @@ fun Home(viewModel: HomeViewModel, navController: NavController) {
         Spacer(modifier = Modifier.height(6.dp))
         when (state) {
             is UiState.Loading -> {
-                CustomText(text = "Loading jobs...")
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Color.Black)
+                }
             }
 
             is UiState.Error -> {
-                // If something goes wrong, this will print the exact Firebase error on your screen
-                CustomText(text = "Error: ${state.message}", maxLines = 10)
+                CustomText(text = "Error: ${state.message}", maxLines = 10, color = Color.Red)
             }
 
             is UiState.Success -> {
@@ -88,7 +93,22 @@ fun Home(viewModel: HomeViewModel, navController: NavController) {
                                 companyName = item.companyName,
                                 description = item.description,
                                 statusText = item.statusText,
-                                dateString = item.dateString
+                                dateString = item.dateString,
+                                onEditPress = {
+                                    navController.navigate(
+                                        route = NewJob(
+                                            id = item.id,
+                                            jobTitle = item.jobTitle,
+                                            companyName = item.companyName,
+                                            description = item.description,
+                                            statusText = item.statusText,
+                                            dateString = item.dateString,
+                                        )
+                                    )
+                                },
+                                onDeletePress = {
+                                    viewModel.deleteJob(item.id)
+                                }
                             )
                             Spacer(modifier = Modifier.height(10.dp))
 
@@ -100,14 +120,38 @@ fun Home(viewModel: HomeViewModel, navController: NavController) {
                                 }
                             }
                         }
+                        
+                        if (viewModel.isPaginationLoading) {
+                            item {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(24.dp),
+                                        color = Color.Black,
+                                        strokeWidth = 2.dp
+                                    )
+                                }
+                            }
+                        }
+                        
+                        item {
+                            Spacer(modifier = Modifier.height(150.dp))
+                        }
                     }
                 } else {
-                    CustomText(text = "No jobs found in database.")
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CustomText(text = "No jobs found in database.")
+                    }
                 }
             }
 
             else -> {}
         }
+
 
     }
 

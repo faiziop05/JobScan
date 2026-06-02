@@ -28,9 +28,12 @@ class HomeViewModel : ViewModel() {
         private set
     var selectedFilter by mutableStateOf("All")
         private set
+    var showStatusModel by mutableStateOf(false)
+        private set
 
 
     var homeDataState by mutableStateOf<UiState<List<Job>>>(UiState.Idle)
+    var isPaginationLoading by mutableStateOf(false)
     val pageSize: Long = 10
 
     // Keep track of the last document we saw (our "bookmark")
@@ -46,11 +49,15 @@ class HomeViewModel : ViewModel() {
 
     fun updateSearchString(value:String){
         searchString=value
-        fetchJobs(isLoadMore = false)
+        fetchJobs(isLoadMore = false, forceRefresh = true)
     }
     fun updateSelectedFilter(value: String){
         selectedFilter=value
-        fetchJobs(isLoadMore = false)
+        fetchJobs(isLoadMore = false, forceRefresh = true)
+    }
+
+    fun updateShowStatusModel(value: Boolean) {
+        showStatusModel = value
     }
 
     fun updatePage(value: Int) {
@@ -61,10 +68,31 @@ class HomeViewModel : ViewModel() {
         jobsData.remove(job)
     }
 
-    fun fetchJobs(isLoadMore: Boolean = false) {
-        if (homeDataState == UiState.Loading || (isLoadMore && isLastPage)) return
+    fun deleteJob(id: String) {
+        val db = Firebase.firestore
+        db.collection("jobs").document(id)
+            .delete()
+            .addOnSuccessListener {
+                jobsData.removeAll { it.id == id }
+            }
+            .addOnFailureListener { e ->
+                Log.e("HomeViewModel", "Error deleting document", e)
+            }
+    }
+    fun fetchJobs(isLoadMore: Boolean = false, forceRefresh: Boolean = false) {
+        // Prevent redundant calls
+        if (!forceRefresh && !isLoadMore && jobsData.isNotEmpty()) {
+            return
+        }
 
-        homeDataState = UiState.Loading
+        if (isLoadMore) {
+            if (isPaginationLoading || isLastPage) return
+            isPaginationLoading = true
+        } else {
+            if (homeDataState is UiState.Loading) return
+            homeDataState = UiState.Loading
+        }
+
         val db = Firebase.firestore
         var query: Query = db.collection("jobs")
 
@@ -130,6 +158,8 @@ class HomeViewModel : ViewModel() {
         // 4. Run the query
         query.get()
             .addOnSuccessListener { result ->
+                if (isLoadMore) isPaginationLoading = false
+
                 if (result.isEmpty) {
                     isLastPage = true
                     homeDataState = UiState.Success(jobsData)
@@ -141,6 +171,7 @@ class HomeViewModel : ViewModel() {
                 for (document in result) {
                     try {
                         val job = document.toObject(Job::class.java)
+                        job.id=document.id
                         Log.d("data", "new Document data: $job")
                         jobsData.add(job)
                     } catch (e: Exception) {
@@ -156,6 +187,7 @@ class HomeViewModel : ViewModel() {
                 homeDataState = UiState.Success(jobsData)
             }
             .addOnFailureListener { exception ->
+                if (isLoadMore) isPaginationLoading = false
                 homeDataState = UiState.Error(exception.message ?: "Unknown Error")
             }
     }
